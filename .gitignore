@@ -6,3 +6,4 @@ next-env.d.ts
 .env*.local
 .vercel
 my portfolios images/
+/2026*.mp4

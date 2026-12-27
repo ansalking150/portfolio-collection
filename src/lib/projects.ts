@@ -1,15 +1,7 @@
 /**
- * Real work only. Copy is sourced from Anas's own published portfolio
- * (Dual-mood-portfolio) — no invented metrics, clients, or results.
+ * Real work only — 5 live websites.
+ * Copy is sourced from Anas's own published portfolio — no invented metrics or history.
  */
-export type ProjectArt =
-  | "map"
-  | "store"
-  | "monogram"
-  | "uniform"
-  | "classroom"
-  | "dashboard";
-
 export type Project = {
   slug: string;
   index: string;
@@ -23,12 +15,11 @@ export type Project = {
   status: string;
   stack: string[];
   contribution: string[];
-  notes?: string;
-  url?: string;
-  urlLabel?: string;
-  image?: string; // live screenshot in /public/previews
-  art: ProjectArt;
-  tint: string; // accent used for lighting on hover
+  url: string;
+  urlLabel: string;
+  image: string; // crisp poster / preview image in /public/previews
+  video?: string; // optimized looping intro video in /public/previews
+  tint: string; // accent used for 3D scene lighting on hover
 };
 
 export const projects: Project[] = [
@@ -53,7 +44,6 @@ export const projects: Project[] = [
     url: "https://tareeq-rouge.vercel.app/",
     urlLabel: "tareeq-rouge.vercel.app",
     image: "/previews/tareeq.png",
-    art: "map",
     tint: "#7fb4e6",
   },
   {
@@ -75,7 +65,7 @@ export const projects: Project[] = [
     url: "https://www.1pxstore.com/",
     urlLabel: "1pxstore.com",
     image: "/previews/px-store.png",
-    art: "store",
+    video: "/previews/px-store.mp4",
     tint: "#4f7dd8",
   },
   {
@@ -96,8 +86,9 @@ export const projects: Project[] = [
     ],
     url: "https://www.global1tex.com/",
     urlLabel: "global1tex.com",
-    art: "monogram",
-    tint: "#9db7c9",
+    image: "/previews/globaltex.jpg",
+    video: "/previews/globaltex.mp4",
+    tint: "#5cc8e6",
   },
   {
     slug: "hegazy-tex",
@@ -117,46 +108,31 @@ export const projects: Project[] = [
     ],
     url: "https://www.hegazytexgroup.com/",
     urlLabel: "hegazytexgroup.com",
-    art: "uniform",
+    image: "/previews/hegazy-tex.jpg",
+    video: "/previews/hegazy-tex.mp4",
     tint: "#c9b48f",
   },
   {
     slug: "code-systems",
     index: "05",
     title: "Code Systems",
-    kind: "Site · Teaching",
+    kind: "Website · Teaching",
     tags: ["Website", "Teaching", "Academy"],
     summary:
-      "Website and teaching for Code Systems, the academy where I teach front-end.",
+      "Website and front-end teaching for Code Systems — software, hardware, surveillance, networks and websites built for businesses.",
     role: "Website & Front-end instructor",
     type: "Website · Teaching",
-    status: "Ongoing",
-    stack: ["Website", "Front-end teaching"],
+    status: "Live · Ongoing",
+    stack: ["Next.js", "Motion", "Front-end teaching"],
     contribution: [
-      "Teaching front-end at the academy.",
-      "Website work for the academy.",
+      "Built the Code Systems web presence with interactive motion.",
+      "Teaching front-end development at the Code Systems academy.",
     ],
-    art: "classroom",
+    url: "https://www.codesystemssw.com/",
+    urlLabel: "codesystemssw.com",
+    image: "/previews/code-systems.jpg",
+    video: "/previews/code-systems.mp4",
     tint: "#e0a64f",
-  },
-  {
-    slug: "academy-os",
-    index: "06",
-    title: "Academy OS",
-    kind: "Internal systems · Next.js",
-    tags: ["Internal", "Next.js", "Daily use"],
-    summary:
-      "Internal Next.js systems for the same client. Less photogenic, still in use every day.",
-    role: "Front-end · Next.js",
-    type: "Internal systems",
-    status: "In daily use",
-    stack: ["Next.js"],
-    contribution: [
-      "Code Systems / Academy — management system for an academy: courses, attendance and fees.",
-      "Code Systems / Fields — booking and management for sports fields (ملاعب), same stack, same client.",
-    ],
-    art: "dashboard",
-    tint: "#8a93a6",
   },
 ];
 

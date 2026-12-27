@@ -11,7 +11,7 @@ A Next.js, TypeScript, Tailwind CSS, Three.js / React Three Fiber, GSAP, and Mot
   - Isolated Three.js / R3F WebGL scene (`src/components/liquid/scene/`) with custom GLSL ribbon displacement, screen-space cursor refraction, procedural HDR reflections, sculpted dunes, a cursor-trailing glass droplet lens, and a 5-section Catmull-Rom scroll camera.
   - Lenis + GSAP ScrollTrigger choreography, magnetic controls, hover perspective & lighting sync, Inspect-3D mode, and a liquid-glass Case Study drawer.
   - Instant static poster paint (`/poster.jpg`) with automatic GPU tiering (`high` / `medium` / `low` / `none`), software-WebGL/Save-Data fallback, and full `prefers-reduced-motion` support.
-- **Standalone Case Studies (`/liquid-glass/work/[slug]`)** — Statically generated pages for all 6 real projects: `tareeq`, `px-store`, `globaltex`, `hegazy-tex`, `code-systems`, and `academy-os`.
+- **Standalone Case Studies (`/liquid-glass/work/[slug]`)** — Statically generated pages for all 5 live projects: `tareeq`, `px-store`, `globaltex`, `hegazy-tex`, and `code-systems`.
 
 ## Scripts
 

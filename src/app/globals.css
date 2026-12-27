@@ -156,6 +156,15 @@ html.lenis body {
     background-position: -40% 0%;
   }
 }
+@keyframes ken-burns {
+  0%,
+  100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-2%, -1.5%, 0);
+  }
+}
 @keyframes pulse-dot {
   0%,
   100% {

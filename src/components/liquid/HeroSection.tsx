@@ -195,8 +195,8 @@ export function HeroSection({
                       {project.index}
                     </span>
 
-                    <div className="relative h-11 w-[68px] shrink-0 overflow-hidden rounded-[10px] ring-1 ring-black/10 transition-transform duration-500 group-hover:scale-[1.06]">
-                      <ProjectMedia project={project} sizes="80px" priority={idx < 3} />
+                    <div className="relative h-12 w-[76px] shrink-0 overflow-hidden rounded-[10px] ring-1 ring-black/10 transition-transform duration-500 group-hover:scale-[1.06]">
+                      <ProjectMedia project={project} sizes="96px" priority={idx < 3} compact />
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -230,9 +230,9 @@ export function HeroSection({
         className="mx-auto mt-10 flex w-full max-w-[1440px] flex-col gap-5 rounded-[22px] bg-ink/55 px-5 py-4 text-white backdrop-blur-xl ring-1 ring-white/20 md:flex-row md:items-center md:justify-between md:bg-ink/45 md:px-7"
       >
         <div className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
-          <Stat dot value="06" label="Real Projects" />
-          <Stat value="03" label="Client Websites" />
-          <Stat value="02" label="Internal Systems" />
+          <Stat dot value="05" label="Live Projects" />
+          <Stat value="04" label="Client & Agency Sites" />
+          <Stat value="01" label="City Product" />
           <Stat value="2 Years" label="Production Web Work" />
         </div>
 
