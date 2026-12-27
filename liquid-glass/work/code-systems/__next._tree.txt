@@ -1,0 +1,7 @@
+:HL["/portfolio-collection/_next/static/chunks/3xkzscuc928yu.css","style"]
+:HC["/",""]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"code-systems","s":[]},"h":96,"c":"$Q4"}]]
+2:[["children",{"s":"work","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"liquid-glass","h":96,"c":"$Q2"}]]
+0:{"b":"VA1U58fddUobNc-WnrVxy","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
