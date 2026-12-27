@@ -18,13 +18,13 @@ export function useTilt<T extends HTMLElement>(max = 6) {
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
       const el = ref.current;
-      if (!el || e.pointerType !== "mouse") return;
+      if (!el) return;
       const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
       el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      if (reduce) return;
+      if (reduce || e.pointerType !== "mouse") return;
       ry.set((px - 0.5) * max * 2);
       rx.set(-(py - 0.5) * max * 2);
     },

@@ -27,9 +27,9 @@ function ReadySignal({ reduced, onReady }: { reduced: boolean; onReady: () => vo
 }
 
 /** Reflection world: the sky, a warm ground bounce, a dark horizon band for chrome contrast. */
-function ReflectionWorld() {
+function ReflectionWorld({ resolution }: { resolution: number }) {
   return (
-    <Environment resolution={256} frames={1}>
+    <Environment resolution={resolution} frames={1}>
       <SkyDome radius={60} sunStrength={1.6} />
       <mesh position={[0, -3, 0]}>
         <cylinderGeometry args={[45, 45, 7, 48, 1, true]} />
@@ -50,10 +50,12 @@ export default function SceneCanvas({
   tier,
   reduced,
   onReady,
+  onContextLost,
 }: {
   tier: Exclude<Tier, "none">;
   reduced: boolean;
   onReady: () => void;
+  onContextLost?: () => void;
 }) {
   const q = QUALITY[tier];
   const [dpr, setDpr] = useState<number>(Math.min(q.dpr[1], typeof window !== "undefined" ? window.devicePixelRatio : 1));
@@ -72,7 +74,15 @@ export default function SceneCanvas({
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.02;
-        gl.transmissionResolutionScale = tier === "high" ? 0.75 : 0.5;
+        gl.transmissionResolutionScale = q.transmissionScale;
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (e) => {
+            e.preventDefault();
+            onContextLost?.();
+          },
+          false,
+        );
       }}
       style={{ position: "absolute", inset: 0 }}
       aria-hidden
@@ -87,7 +97,7 @@ export default function SceneCanvas({
       />
       <AdaptiveEvents />
       <Suspense fallback={null}>
-        <ReflectionWorld />
+        <ReflectionWorld resolution={q.envResolution} />
         <SkyDome />
         <hemisphereLight args={["#d4e6ff", "#e7dccb", 0.55]} />
         <KeyLight tints={TINTS} />

@@ -85,7 +85,12 @@ export function LiquidStage({ inspectMode = false }: { inspectMode?: boolean }) 
           className="absolute inset-0 transition-opacity duration-1000 ease-out"
           style={{ opacity: ready ? 1 : 0 }}
         >
-          <SceneCanvas tier={tier} reduced={reduced} onReady={() => setReady(true)} />
+          <SceneCanvas
+            tier={tier}
+            reduced={reduced}
+            onReady={() => setReady(true)}
+            onContextLost={() => setContextLost(true)}
+          />
         </div>
       )}
 

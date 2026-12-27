@@ -10,7 +10,8 @@ const SECTION_IDS = ["hero", "work", "about", "stack", "contact"] as const;
 
 /**
  * Coordinates Lenis smooth scroll, GSAP ScrollTrigger camera scrubbing,
- * pointer telemetry for WebGL refraction/parallax, and entrance reveals.
+ * mouse + touch pointer telemetry for WebGL refraction/parallax,
+ * native touch-scroll wave ripples, and entrance reveals.
  * Keeps React completely out of the per-frame loop.
  */
 export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: string) => void }) {
@@ -19,25 +20,104 @@ export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: strin
     const reduced = mq.matches;
     sceneState.reducedMotion = reduced;
 
-    // 1. Pointer tracking -> normalized [-1, 1] for WebGL camera parallax & cursor refraction
+    // 1. Unified mouse + touch tracking -> normalized [-1, 1] for WebGL refraction & parallax
     let leaveTimer: ReturnType<typeof setTimeout> | null = null;
+    let touchTailTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    const setPointerFromClient = (clientX: number, clientY: number) => {
+      sceneState.pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      sceneState.pointer.y = -((clientY / window.innerHeight) * 2 - 1);
+      sceneState.pointerActive = true;
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      sceneState.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      sceneState.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
-      sceneState.pointerActive = true;
+      sceneState.isTouch = false;
+      setPointerFromClient(e.clientX, e.clientY);
       if (leaveTimer) {
         clearTimeout(leaveTimer);
         leaveTimer = null;
       }
     };
+
     const onPointerLeave = () => {
       leaveTimer = setTimeout(() => {
-        sceneState.pointerActive = false;
+        if (!sceneState.touching) sceneState.pointerActive = false;
       }, 300);
     };
+
+    // Passive touch listeners so native mobile scrolling stays 100% fluid
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      if (touchTailTimer) {
+        clearTimeout(touchTailTimer);
+        touchTailTimer = null;
+      }
+      sceneState.isTouch = true;
+      sceneState.touching = true;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+      setPointerFromClient(t.clientX, t.clientY);
+      if (!reduced) pulse(0.42);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      if (touchTailTimer) {
+        clearTimeout(touchTailTimer);
+        touchTailTimer = null;
+      }
+      const dx = t.clientX - lastTouchX;
+      const dy = t.clientY - lastTouchY;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+      sceneState.isTouch = true;
+      sceneState.touching = true;
+      setPointerFromClient(t.clientX, t.clientY);
+      if (!reduced) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > 3) pulse(Math.min(0.22, dist * 0.006));
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length > 0) return;
+      if (touchTailTimer) clearTimeout(touchTailTimer);
+      touchTailTimer = setTimeout(() => {
+        sceneState.touching = false;
+        sceneState.pointerActive = false;
+      }, 650);
+    };
+
+    // Native scroll velocity tracker (crucial for iOS/Android momentum flicks)
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = performance.now();
+    const onNativeScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(now - lastScrollTime, 8);
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      lastScrollTime = now;
+      if (sceneState.isTouch) {
+        const v = (dy / dt) * 16;
+        sceneState.velocity = v;
+        if (!reduced && Math.abs(dy) > 6) {
+          pulse(Math.min(0.18, Math.abs(dy) * 0.003));
+        }
+      }
+    };
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
 
     // 2. Smooth scrolling via Lenis synced to GSAP ticker (skipped under reduced motion)
     let lenis: Lenis | null = null;
@@ -53,7 +133,7 @@ export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: strin
       scroller.lenis = lenis;
 
       lenis.on("scroll", (e) => {
-        sceneState.velocity = e.velocity;
+        if (!sceneState.isTouch) sceneState.velocity = e.velocity;
         ScrollTrigger.update();
       });
 
@@ -72,7 +152,7 @@ export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: strin
           trigger: mainEl,
           start: "top top",
           end: "bottom bottom",
-          scrub: reduced ? false : 0.6,
+          scrub: reduced ? false : 0.45,
           onUpdate: (self) => {
             sceneState.camT = self.progress * (SECTION_IDS.length - 1);
           },
@@ -149,8 +229,14 @@ export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: strin
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+      window.removeEventListener("scroll", onNativeScroll);
       window.removeEventListener("resize", onResize);
       if (leaveTimer) clearTimeout(leaveTimer);
+      if (touchTailTimer) clearTimeout(touchTailTimer);
       ctx.revert();
       if (tickerFn) gsap.ticker.remove(tickerFn);
       if (lenis) {
@@ -159,6 +245,8 @@ export function MotionBridge({ onSectionChange }: { onSectionChange?: (id: strin
       }
       sceneState.camT = 0;
       sceneState.velocity = 0;
+      sceneState.touching = false;
+      sceneState.pointerActive = false;
       sceneState.hover = -1;
       sceneState.focus = 0;
     };

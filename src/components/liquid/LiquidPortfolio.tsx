@@ -61,8 +61,8 @@ export default function LiquidPortfolio() {
           animate={{ opacity: 1, y: 0 }}
           className="pointer-events-none fixed bottom-8 left-1/2 z-40 -translate-x-1/2"
         >
-          <p className="glass-strong rounded-full px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] text-ink uppercase">
-            Move cursor to refract glass · Scroll to orbit · Esc to return
+          <p className="glass-strong rounded-full px-5 py-2.5 text-center font-mono text-[11px] tracking-[0.18em] text-ink uppercase">
+            Drag or move to refract glass · Scroll to orbit
           </p>
         </motion.div>
       )}

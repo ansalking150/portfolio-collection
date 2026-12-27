@@ -91,15 +91,19 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
 
     // ribbon uniforms
     if (!reduced) ribbonUniforms.uTime.value = state.clock.elapsedTime;
-    const vel = Math.min(Math.abs(sceneState.velocity) / 40, 1);
+    // decay native scroll velocity smoothly between scroll events
+    sceneState.velocity = damp(sceneState.velocity, 0, 5, dt);
+    const vel = Math.min(Math.abs(sceneState.velocity) / 34, 1.1);
     sceneState.surge = damp(sceneState.surge, 0, 1.4, dt);
-    st.surge = damp(st.surge, reduced ? 0 : sceneState.surge + vel * 0.6, 4, dt);
+    st.surge = damp(st.surge, reduced ? 0 : sceneState.surge + vel * 0.72, 4.5, dt);
     ribbonUniforms.uSurge.value = st.surge;
-    st.mouseStr = damp(st.mouseStr, sceneState.pointerActive && !reduced ? 0.24 : 0, 3, dt);
+    const pointerGoal = sceneState.pointerActive && !reduced ? (sceneState.isTouch ? 0.36 : 0.24) : 0;
+    st.mouseStr = damp(st.mouseStr, pointerGoal, sceneState.isTouch ? 5.5 : 3, dt);
     ribbonUniforms.uMouseStr.value = st.mouseStr;
     const mu = ribbonUniforms.uMouse.value;
-    mu.x = damp(mu.x, sceneState.pointer.x, 6, dt);
-    mu.y = damp(mu.y, sceneState.pointer.y, 6, dt);
+    const muSpeed = sceneState.isTouch ? 9.5 : 6;
+    mu.x = damp(mu.x, sceneState.pointer.x, muSpeed, dt);
+    mu.y = damp(mu.y, sceneState.pointer.y, muSpeed, dt);
     ribbonUniforms.uAspect.value = size.width / size.height;
   });
 
@@ -148,11 +152,14 @@ export function Lens() {
     const dt = Math.min(rawDelta, 1 / 20);
     const s = st.current;
     const inHero = sceneState.camT < 0.55;
-    const follow = inHero && sceneState.pointerActive;
+    const touchActive = sceneState.touching;
+    const follow = (inHero || touchActive) && sceneState.pointerActive;
     const tx = follow ? sceneState.pointer.x : -0.08;
-    const ty = follow ? sceneState.pointer.y : 0.22;
-    s.ndx = damp(s.ndx, tx, follow ? 3.2 : 1.6, dt);
-    s.ndy = damp(s.ndy, ty, follow ? 3.2 : 1.6, dt);
+    // Offset slightly above the thumb on touch so the finger doesn't cover the refracting droplet
+    const ty = follow ? Math.min(0.88, sceneState.pointer.y + (sceneState.isTouch ? 0.14 : 0)) : 0.22;
+    const followSpeed = follow ? (sceneState.isTouch ? 7.5 : 3.2) : 1.6;
+    s.ndx = damp(s.ndx, tx, followSpeed, dt);
+    s.ndy = damp(s.ndy, ty, followSpeed, dt);
 
     tmp.set(s.ndx, s.ndy, 0.5).unproject(camera).sub(camera.position).normalize();
     goal.copy(camera.position).addScaledVector(tmp, 5.2);
@@ -165,14 +172,16 @@ export function Lens() {
     vel.subVectors(m.position, prev).divideScalar(Math.max(dt, 1e-3));
     prev.copy(m.position);
 
-    const visible = 1 - THREE.MathUtils.smoothstep(sceneState.camT, 0.25, 0.7);
-    s.scale = damp(s.scale, visible, 4, dt);
-    const speed = Math.min(vel.length() * 0.06, 0.45);
+    const heroVis = 1 - THREE.MathUtils.smoothstep(sceneState.camT, 0.25, 0.7);
+    const visible = touchActive ? 1 : heroVis;
+    s.scale = damp(s.scale, visible, touchActive ? 7 : 4, dt);
+    const speed = Math.min(vel.length() * 0.06, 0.5);
     if (speed > 0.002) {
       q.setFromUnitVectors(up, tmp.copy(vel).normalize());
       m.quaternion.slerp(q, 0.25);
     }
-    const r = 0.2 * s.scale;
+    const baseRadius = sceneState.isTouch ? 0.26 : 0.2;
+    const r = baseRadius * s.scale;
     m.scale.set(r * (1 + speed), r * (1 - speed * 0.35), r * (1 - speed * 0.35));
     m.visible = s.scale > 0.01;
   });

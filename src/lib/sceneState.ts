@@ -10,9 +10,13 @@ export const sceneState = {
   velocity: 0,
   pointer: { x: 0, y: 0 },
   pointerActive: false,
+  /** true while a finger is on the screen (plus a brief settle tail) */
+  touching: false,
+  /** true when the most recent pointer input came from touch */
+  isTouch: false,
   /** hovered project index or -1 */
   hover: -1,
-  /** 0..1 pulse that decays inside the scene */
+  /** 0..1.4 pulse that decays inside the scene */
   surge: 0,
   /** set by the overlay when a case study is open */
   focus: 0,
