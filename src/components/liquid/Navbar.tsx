@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 import { scrollToId } from "@/lib/scroll";
 import { pulse } from "@/lib/sceneState";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { LiquidGlassBar, LiquidGlassPill } from "@/components/ui/LiquidGlassBar";
 
 const NAV_ITEMS = [
   { id: "work", label: "Work" },
@@ -50,112 +51,106 @@ export function Navbar({
           >
             {site.name}
           </button>
-          <Link
-            href="/"
-            className="glass hidden items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/75 uppercase transition-colors hover:text-ink sm:inline-flex"
-            title="Back to Portfolio Hub (all 4 versions)"
-          >
-            <span aria-hidden>←</span>
-            <span>Hub</span>
-          </Link>
+          <LiquidGlassPill className="hidden sm:inline-flex">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/80 uppercase transition-colors hover:text-ink"
+              title="Back to Portfolio Hub (all 4 versions)"
+            >
+              <span aria-hidden>←</span>
+              <span>Hub</span>
+            </Link>
+          </LiquidGlassPill>
         </div>
 
-        {/* Center: section links (hidden cleanly when inspecting 3D sculpture) */}
+        {/* Center: Liquid Glass interactive section navbar */}
         <motion.div
           animate={{ opacity: inspectMode ? 0 : 1, pointerEvents: inspectMode ? "none" : "auto" }}
           transition={{ duration: 0.4 }}
-          className="glass hidden items-center gap-1 rounded-full px-2 py-1.5 md:flex"
+          className="hidden md:block"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigate(item.id)}
-                className={`relative rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors ${
-                  isActive ? "text-ink" : "text-ink/70 hover:text-ink"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-white/75 shadow-[0_2px_10px_-3px_rgba(14,17,22,0.18)]"
-                  />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
+          <LiquidGlassBar
+            items={NAV_ITEMS}
+            activeId={activeSection}
+            onSelect={navigate}
+            layoutPrefix="top-nav"
+            ariaLabel="Page sections"
+            itemClassName="px-4 py-1.5 text-[13.5px] font-medium"
+          />
         </motion.div>
 
         {/* Right: availability pill or exit inspect mode + mobile menu button */}
         <div className="flex items-center gap-2">
           {inspectMode ? (
-            <button
-              type="button"
-              onClick={onToggleInspect}
-              className="glass-strong inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-ink transition-transform hover:scale-[1.02]"
-            >
-              <span>Return to UI</span>
-              <span className="font-mono text-[11px] opacity-60">ESC</span>
-            </button>
-          ) : (
-            <Magnetic strength={0.28}>
+            <LiquidGlassPill>
               <button
                 type="button"
-                onClick={() => navigate("contact")}
-                className="glass group inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-white/55"
+                onClick={onToggleInspect}
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-ink"
               >
-                <span
-                  className="h-2 w-2 rounded-full bg-[#2eb85c] animate-[pulse-dot_2.4s_ease-in-out_infinite]"
-                  aria-hidden
-                />
-                <span className="hidden sm:inline">Available for work</span>
-                <span className="sm:hidden">Contact</span>
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden
-                >
-                  <path
-                    d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span>Return to UI</span>
+                <span className="font-mono text-[11px] opacity-60">ESC</span>
               </button>
+            </LiquidGlassPill>
+          ) : (
+            <Magnetic strength={0.28}>
+              <LiquidGlassPill>
+                <button
+                  type="button"
+                  onClick={() => navigate("contact")}
+                  className="group inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium text-ink"
+                >
+                  <span
+                    className="h-2 w-2 rounded-full bg-[#2eb85c] animate-[pulse-dot_2.4s_ease-in-out_infinite]"
+                    aria-hidden
+                  />
+                  <span className="hidden sm:inline">Available for work</span>
+                  <span className="sm:hidden">Contact</span>
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden
+                  >
+                    <path
+                      d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </LiquidGlassPill>
             </Magnetic>
           )}
 
           {/* Mobile menu button */}
           {!inspectMode && (
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-expanded={menuOpen}
-              aria-label="Toggle navigation menu"
-              className="glass grid h-9 w-9 place-items-center rounded-full text-ink md:hidden"
-            >
-              <span className="flex flex-col gap-1.5">
-                <span
-                  className={`block h-[1.5px] w-4 bg-ink transition-transform duration-300 ${
-                    menuOpen ? "translate-y-[3.75px] rotate-45" : ""
-                  }`}
-                />
-                <span
-                  className={`block h-[1.5px] w-4 bg-ink transition-transform duration-300 ${
-                    menuOpen ? "-translate-y-[3.75px] -rotate-45" : ""
-                  }`}
-                />
-              </span>
-            </button>
+            <LiquidGlassPill className="md:hidden">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-expanded={menuOpen}
+                aria-label="Toggle navigation menu"
+                className="grid h-9 w-9 place-items-center rounded-full text-ink"
+              >
+                <span className="flex flex-col gap-1.5">
+                  <span
+                    className={`block h-[1.5px] w-4 bg-ink transition-transform duration-300 ${
+                      menuOpen ? "translate-y-[3.75px] rotate-45" : ""
+                    }`}
+                  />
+                  <span
+                    className={`block h-[1.5px] w-4 bg-ink transition-transform duration-300 ${
+                      menuOpen ? "-translate-y-[3.75px] -rotate-45" : ""
+                    }`}
+                  />
+                </span>
+              </button>
+            </LiquidGlassPill>
           )}
         </div>
       </motion.nav>
@@ -170,18 +165,23 @@ export function Navbar({
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="glass-strong mx-auto mt-3 max-w-[1440px] rounded-[24px] p-4 md:hidden"
           >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.id)}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-left font-display text-lg font-semibold text-ink transition-colors hover:bg-white/60"
-                >
-                  <span>{item.label}</span>
-                  <span className="font-mono text-xs text-ink/45">→</span>
-                </button>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate(item.id)}
+                    className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left font-display text-lg font-semibold text-ink transition-all ${
+                      isActive ? "liquid-lens-active" : "hover:bg-white/60 active:scale-[0.98]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono text-xs text-ink/45">→</span>
+                  </button>
+                );
+              })}
               <div className="liquid-divider my-2" />
               <Link
                 href="/"

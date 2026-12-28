@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { pulse, sceneState } from "@/lib/sceneState";
 import { scrollToId } from "@/lib/scroll";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { LiquidGlassPill } from "@/components/ui/LiquidGlassBar";
 import { useTilt } from "@/components/ui/useTilt";
 import { ProjectMedia } from "./ProjectMedia";
 
@@ -88,14 +89,15 @@ export function HeroSection({
             aria-label="Core focus areas"
           >
             {HERO_CHIPS.map((chip) => (
-              <li
-                key={chip.label}
-                className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-ink"
-              >
-                <span className="font-mono text-[11px] text-sky-deep" aria-hidden>
-                  {chip.icon}
-                </span>
-                <span>{chip.label}</span>
+              <li key={chip.label}>
+                <LiquidGlassPill>
+                  <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-ink">
+                    <span className="font-mono text-[11px] text-sky-deep" aria-hidden>
+                      {chip.icon}
+                    </span>
+                    <span>{chip.label}</span>
+                  </span>
+                </LiquidGlassPill>
               </li>
             ))}
           </motion.ul>

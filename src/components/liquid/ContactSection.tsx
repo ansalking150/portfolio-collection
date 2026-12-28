@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { portfolios } from "@/lib/portfolios";
 import { pulse } from "@/lib/sceneState";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { LiquidGlassPill } from "@/components/ui/LiquidGlassBar";
 
 function useCairoTime() {
   const [time, setTime] = useState("");
@@ -106,15 +107,16 @@ export function ContactSection() {
               {portfolios
                 .filter((p) => p.external)
                 .map((p) => (
-                  <a
-                    key={p.id}
-                    href={p.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-white/65 px-3.5 py-2 font-mono text-[11px] tracking-[0.12em] text-ink/75 uppercase ring-1 ring-ink/10 transition-colors hover:bg-white hover:text-ink"
-                  >
-                    {p.index} {p.name} ↗
-                  </a>
+                  <LiquidGlassPill key={p.id}>
+                    <a
+                      href={p.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center rounded-full px-3.5 py-2 font-mono text-[11px] tracking-[0.12em] text-ink/80 uppercase transition-colors hover:text-ink"
+                    >
+                      {p.index} {p.name} ↗
+                    </a>
+                  </LiquidGlassPill>
                 ))}
             </div>
 

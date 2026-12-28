@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { projects, type Project } from "@/lib/projects";
 import { pulse, sceneState } from "@/lib/sceneState";
 import { useTilt } from "@/components/ui/useTilt";
+import { LiquidGlassBar } from "@/components/ui/LiquidGlassBar";
 import { ProjectMedia } from "./ProjectMedia";
 
 type Filter = "all" | "client" | "product" | "agency";
@@ -49,36 +50,20 @@ export function WorkSection({ onOpenProject }: { onOpenProject: (project: Projec
               Five live websites: production brand builds, an Alexandria accessibility map, ongoing monthly e-commerce maintenance, and an academy agency site.
             </p>
 
-            {/* Filter bar */}
-            <div className="glass inline-flex flex-wrap gap-1 rounded-full p-1.5" role="tablist" aria-label="Filter projects">
-              {FILTERS.map((f) => {
-                const active = filter === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => {
-                      setFilter(f.id);
-                      pulse(0.35);
-                    }}
-                    className={`relative rounded-full px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] uppercase transition-colors ${
-                      active ? "text-ink font-semibold" : "text-ink/65 hover:text-ink"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="work-filter-pill"
-                        transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                        className="absolute inset-0 -z-10 rounded-full bg-white/85 shadow-sm"
-                      />
-                    )}
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Interactive Liquid Glass filter bar */}
+            <LiquidGlassBar
+              items={FILTERS}
+              activeId={filter}
+              onSelect={(id) => {
+                setFilter(id);
+                pulse(0.35);
+              }}
+              layoutPrefix="work-filter"
+              ariaLabel="Filter projects"
+              role="tablist"
+              itemRole="tab"
+              itemClassName="px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] uppercase"
+            />
           </div>
         </div>
 
