@@ -9,6 +9,7 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { LiquidGlassPill } from "@/components/ui/LiquidGlassBar";
 import { useTilt } from "@/components/ui/useTilt";
 import { ProjectMedia } from "./ProjectMedia";
+import { LiquidGlassWipeHeadline } from "./LiquidGlassWipeHeadline";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -45,31 +46,10 @@ export function HeroSection({
             transition={{ duration: 0.85, ease: EASE, delay: 0.1 }}
             className="eyebrow mb-4 text-ink/70"
           >
-            {site.name}
+            Portfolio · {site.locationShort}
           </motion.p>
 
-          <h1 className="font-display text-[clamp(42px,8vw,116px)] leading-[0.88] font-extrabold tracking-[-0.045em] text-ink">
-            <span className="block overflow-hidden pb-[0.04em]">
-              <motion.span
-                className="block"
-                initial={reduce ? false : { y: "108%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 1.05, ease: EASE, delay: 0.18 }}
-              >
-                Frontend
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden pb-[0.08em]">
-              <motion.span
-                className="text-outline block font-semibold tracking-[-0.035em]"
-                initial={reduce ? false : { y: "108%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 1.1, ease: EASE, delay: 0.28 }}
-              >
-                Developer
-              </motion.span>
-            </span>
-          </h1>
+          <LiquidGlassWipeHeadline />
 
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 16 }}
